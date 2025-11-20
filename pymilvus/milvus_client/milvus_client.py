@@ -12,7 +12,11 @@ from pymilvus.client.types import (
     ReplicaInfo,
     ResourceGroupConfig,
 )
-from pymilvus.client.utils import convert_struct_fields_to_user_format, get_params, is_vector_type
+from pymilvus.client.utils import (
+    convert_struct_fields_to_user_format,
+    get_params,
+    is_vector_type,
+)
 from pymilvus.exceptions import (
     DataTypeNotMatchException,
     ErrorCode,
@@ -22,7 +26,12 @@ from pymilvus.exceptions import (
     ServerVersionIncompatibleException,
 )
 from pymilvus.orm import utility
-from pymilvus.orm.collection import CollectionSchema, FieldSchema, Function, FunctionScore
+from pymilvus.orm.collection import (
+    CollectionSchema,
+    FieldSchema,
+    Function,
+    FunctionScore,
+)
 from pymilvus.orm.connections import connections
 from pymilvus.orm.constants import FIELDS, METRIC_TYPE, TYPE, UNLIMITED
 from pymilvus.orm.iterator import QueryIterator, SearchIterator
@@ -510,6 +519,7 @@ class MilvusClient:
         timeout: Optional[float] = None,
         partition_names: Optional[List[str]] = None,
         anns_field: Optional[str] = None,
+        schema_dict: Optional[dict] = None,
         round_decimal: int = -1,
         **kwargs,
     ) -> Union[SearchIteratorV2, SearchIterator]:
@@ -583,7 +593,8 @@ class MilvusClient:
             raise DataTypeNotMatchException(message=ExceptionsMessage.ExprType % type(filter))
 
         # set up schema for iterator
-        schema_dict = conn.describe_collection(collection_name, timeout=timeout, **kwargs)
+        if not schema_dict:
+            schema_dict = conn.describe_collection(collection_name, timeout=timeout, **kwargs)
         # if anns_field is not provided
         # if only one vector field, use to search
         # if multiple vector fields, raise exception and abort
