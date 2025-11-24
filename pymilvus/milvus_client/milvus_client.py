@@ -582,6 +582,7 @@ class MilvusClient:
                 partition_names=partition_names,
                 anns_field=anns_field or "",
                 round_decimal=round_decimal,
+                schema=schema_dict,
                 **kwargs,
             )
         except ServerVersionIncompatibleException:

@@ -13,7 +13,11 @@ from pymilvus.client.constants import (
     ITERATOR_FIELD,
 )
 from pymilvus.client.search_result import Hit, Hits
-from pymilvus.exceptions import ExceptionsMessage, ParamError, ServerVersionIncompatibleException
+from pymilvus.exceptions import (
+    ExceptionsMessage,
+    ParamError,
+    ServerVersionIncompatibleException,
+)
 from pymilvus.orm.connections import Connections
 from pymilvus.orm.constants import MAX_BATCH_SIZE, OFFSET, UNLIMITED
 from pymilvus.orm.iterator import SearchPage, fall_back_to_latest_session_ts
@@ -40,6 +44,7 @@ class SearchIteratorV2:
         anns_field: Optional[str] = None,
         round_decimal: Optional[int] = -1,
         external_filter_func: Optional[Callable[[Hits], Union[Hits, List[Hit]]]] = None,
+        schema: Optional[dict] = None,
         **kwargs,
     ):
         self._check_params(batch_size, data, kwargs)
@@ -49,7 +54,7 @@ class SearchIteratorV2:
             self._left_res_cnt = limit
 
         self._conn = connection
-        self._set_up_collection_id(collection_name)
+        self._set_up_collection_id(collection_name, schema)
         kwargs[COLLECTION_ID] = self._collection_id
         self._params = {
             "collection_name": collection_name,
@@ -73,7 +78,10 @@ class SearchIteratorV2:
         self._batch_size = batch_size
         self._probe_for_compability(self._params)
 
-    def _set_up_collection_id(self, collection_name: str):
+    def _set_up_collection_id(self, collection_name: str, schema: Optional[dict] = None):
+        if schema and COLLECTION_ID in schema:
+            self._collection_id = schema[COLLECTION_ID]
+            return
         res = self._conn.describe_collection(collection_name)
         self._collection_id = res[COLLECTION_ID]
 
